@@ -1,0 +1,40 @@
+# ==============================================================================
+# .gitignore - Terminais_Moveis (ConsoleLab / Whalebone Check)
+# ==============================================================================
+
+# --- Variaveis de ambiente e credenciais (nunca versionar) ---
+.env
+.env.*
+!.env.example
+
+# --- Ambientes virtuais e pacotes Python ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Saidas, evidencias e logs de execucao ---
+output/
+ConsoleLab/output/
+results/
+*_results_*/
+run.log
+
+# --- Sistema operacional e editores ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/

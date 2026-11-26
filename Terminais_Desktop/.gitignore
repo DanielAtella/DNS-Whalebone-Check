@@ -1,0 +1,35 @@
+# Ambiente Python e dependências locais
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Arquivos de ambiente com segredos/configurações locais (manter .env.example)
+.env
+.env.local
+.env.*.local
+
+# Resultados, logs e pacotes gerados pelas execuções de auditoria
+test_results_*/
+*.tar.gz
+*.zip
+tls_logs/
+report.csv
+run.log
+
+# Sistema operacional e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.bak

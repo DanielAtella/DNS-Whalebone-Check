@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dns-whalebone-check"
+version = "2.0.0"
+description = "Validador multiplataforma de bloqueio DNS (Whalebone) em Arquitetura Hexagonal com Modo Sandbox e EDNS0."
+requires-python = ">=3.9"
+dependencies = [
+    "dnspython>=2.6.1",
+    "Pillow>=10.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+dns-whalebone-check = "dns_whalebone_check.bootstrap:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

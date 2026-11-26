@@ -1,0 +1,10 @@
+{
+  "schema-version": 1,
+  "feature-dir": "_reversa_forward/001-execucao-paralela-udids",
+  "feature-id": "001",
+  "short-name": "execucao-paralela-udids",
+  "started-at": "2026-11-24T09:57:30Z",
+  "current-stage": "requirements",
+  "stages-completed": [],
+  "paused-features": []
+}

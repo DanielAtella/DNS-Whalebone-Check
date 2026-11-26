@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whalebone-check"
+version = "0.1.0"
+description = "Auditoria DNS/Whalebone em terminais moveis Android (Arquitetura Hexagonal / ConsoleLab)"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+imaging = [
+    "Pillow>=10.0",
+]
+
+[project.scripts]
+whalebone-check = "whalebone_check.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

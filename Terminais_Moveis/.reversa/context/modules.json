@@ -1,0 +1,1084 @@
+{
+  "generated_at": "2026-11-19T15:01:00Z",
+  "modules": [
+    {
+      "name": "android-core-backend",
+      "path": "android_whalebone_check.py",
+      "purpose": "Abstração de execução de comandos Android (ADB local/USB ou Termux nativo com fallback rish/su), parsing de UI XML do uiautomator e geração/anotação de screenshots e evidence cards via Pillow.",
+      "primary_files": [
+        "android_whalebone_check.py"
+      ],
+      "functions": [
+        {
+          "name": "is_termux_env",
+          "file": "android_whalebone_check.py",
+          "params": [],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "create_backend",
+          "file": "android_whalebone_check.py",
+          "params": ["mode: str = 'auto'", "serial: Optional[str] = None"],
+          "returns": "AndroidBackend",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ADBClient.run",
+          "file": "android_whalebone_check.py",
+          "params": ["args: Sequence[str]", "timeout: int = 15", "with_serial: bool = True", "binary: bool = False"],
+          "returns": "subprocess.CompletedProcess",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ADBClient.list_devices",
+          "file": "android_whalebone_check.py",
+          "params": [],
+          "returns": "List[str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ADBClient.screencap",
+          "file": "android_whalebone_check.py",
+          "params": ["output_png: Path", "timeout: int = 15"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "TermuxBackend.shell",
+          "file": "android_whalebone_check.py",
+          "params": ["args: Sequence[str]", "timeout: int = 15"],
+          "returns": "subprocess.CompletedProcess",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "TermuxBackend.screencap",
+          "file": "android_whalebone_check.py",
+          "params": ["output_png: Path", "timeout: int = 15"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_bounds",
+          "file": "android_whalebone_check.py",
+          "params": ["bounds_str: str"],
+          "returns": "Tuple[int, int, int, int]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_ui_nodes",
+          "file": "android_whalebone_check.py",
+          "params": ["xml_content: str"],
+          "returns": "List[UINode]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "find_node_by_labels",
+          "file": "android_whalebone_check.py",
+          "params": ["nodes: Sequence[UINode]", "labels: Sequence[str]"],
+          "returns": "Optional[UINode]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "annotate_screenshot_with_banner",
+          "file": "android_whalebone_check.py",
+          "params": ["png_path: Path", "title: str", "subtitle: str", "status: str", "bypass_risk: str"],
+          "returns": "None",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "render_evidence_card",
+          "file": "android_whalebone_check.py",
+          "params": ["png_path: Path", "title: str", "status: str", "bypass_risk: str", "lines: Sequence[str]"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "DeviceInfo",
+          "fields": [
+            { "name": "serial", "type": "str", "required": true },
+            { "name": "model", "type": "str", "required": false },
+            { "name": "android_version", "type": "str", "required": false },
+            { "name": "sdk", "type": "str", "required": false },
+            { "name": "execution_mode", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "UINode",
+          "fields": [
+            { "name": "text", "type": "str", "required": true },
+            { "name": "content_desc", "type": "str", "required": true },
+            { "name": "resource_id", "type": "str", "required": true },
+            { "name": "class_name", "type": "str", "required": true },
+            { "name": "checked", "type": "Optional[bool]", "required": true },
+            { "name": "clickable", "type": "bool", "required": true },
+            { "name": "bounds", "type": "Tuple[int, int, int, int]", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Em modo auto dentro do Termux, prioriza ADBClient se houver dispositivos ADB conectados; caso contrário faz fallback para TermuxBackend.",
+          "location": "android_whalebone_check.py:582-598",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "TermuxBackend eleva comandos privilegiados (screencap, uiautomator, input, dumpsys) via rish (Shizuku) e depois su (root) antes de tentar execução direta.",
+          "location": "android_whalebone_check.py:550-563",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Screenshots capturados no Termux são validados pelo magic header PNG (\\x89PNG) e tamanho mínimo > 100 bytes; na ausência de screencap, render_evidence_card gera cartão PNG sintético via Pillow.",
+          "location": "android_whalebone_check.py:570-579",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [],
+      "algorithms": [
+        "Escalonamento de privilégios em TermuxBackend (rish -> su -> direto)",
+        "Parsing de hierarquia XML do uiautomator para lista plana de UINode com cálculo de centro geométrico"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "config-env",
+      "path": "android_whalebone_check.py, kobiton_whalebone_check.py",
+      "purpose": "Carregamento e normalização de configurações via .env.kobiton, .env.android, .env e variáveis de ambiente, além da resolução de aplicativos via APP_CATALOG.",
+      "primary_files": [
+        "android_whalebone_check.py",
+        "kobiton_whalebone_check.py"
+      ],
+      "functions": [
+        {
+          "name": "_parse_bool",
+          "file": "android_whalebone_check.py",
+          "params": ["raw: str", "default: bool"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_split_list",
+          "file": "android_whalebone_check.py",
+          "params": ["raw: str"],
+          "returns": "List[str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "load_android_env",
+          "file": "android_whalebone_check.py",
+          "params": ["custom_env_path: Optional[str] = None"],
+          "returns": "AndroidEnvConfig",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "resolve_app_targets",
+          "file": "android_whalebone_check.py",
+          "params": ["tokens: Sequence[str]"],
+          "returns": "List[Dict[str, object]]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_parse_env_file",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["path: Path"],
+          "returns": "Dict[str, str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "load_kobiton_env",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["custom_env_path: Optional[str] = None"],
+          "returns": "KobitonEnvConfig",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "AndroidEnvConfig",
+          "fields": [
+            { "name": "apps", "type": "List[str]", "required": false },
+            { "name": "urls", "type": "List[str]", "required": false },
+            { "name": "backend", "type": "str", "required": false },
+            { "name": "app_wait", "type": "int", "required": false },
+            { "name": "page_wait", "type": "int", "required": false },
+            { "name": "check_private_dns", "type": "bool", "required": false },
+            { "name": "check_chrome", "type": "bool", "required": false },
+            { "name": "simulate_scroll", "type": "bool", "required": false },
+            { "name": "output_dir", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "KobitonEnvConfig",
+          "fields": [
+            { "name": "username", "type": "str", "required": false },
+            { "name": "api_key", "type": "str", "required": false },
+            { "name": "server_url", "type": "str", "required": false },
+            { "name": "api_url", "type": "str", "required": false },
+            { "name": "udid", "type": "str", "required": false },
+            { "name": "udids", "type": "List[str]", "required": false },
+            { "name": "target_msisdn", "type": "str", "required": false },
+            { "name": "dns_servers", "type": "List[str]", "required": false },
+            { "name": "block_ips", "type": "List[str]", "required": false },
+            { "name": "apps", "type": "List[str]", "required": false },
+            { "name": "urls", "type": "List[str]", "required": false },
+            { "name": "disable_wifi_during_tests", "type": "bool", "required": false },
+            { "name": "set_android_dns", "type": "bool", "required": false },
+            { "name": "insecure_ssl", "type": "bool", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Cascata de configuração: .env -> .env.android -> .env.kobiton -> os.environ, com fallback de chaves KOBITON_* para ANDROID_*.",
+          "location": "kobiton_whalebone_check.py:297-386",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [],
+      "algorithms": [
+        "Mesclagem em cascata de arquivos .env com override por variáveis de ambiente"
+      ],
+      "complexity": "low"
+    },
+    {
+      "name": "kobiton-webdriver",
+      "path": "kobiton_whalebone_check.py",
+      "purpose": "Cliente W3C WebDriver / Kobiton REST API sem dependências externas e adaptador KobitonBackend compatível com AndroidBackend.",
+      "primary_files": [
+        "kobiton_whalebone_check.py"
+      ],
+      "functions": [
+        {
+          "name": "KobitonClient.list_devices",
+          "file": "kobiton_whalebone_check.py",
+          "params": [],
+          "returns": "List[Dict[str, Any]]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "KobitonClient.create_session",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["desired_caps: Dict[str, Any]"],
+          "returns": "str",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "KobitonClient.delete_session",
+          "file": "kobiton_whalebone_check.py",
+          "params": [],
+          "returns": "None",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "KobitonBackend._try_mobile_shell",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["args: Sequence[str]", "timeout: int = 15"],
+          "returns": "subprocess.CompletedProcess",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "KobitonBackend._fallback_shell_via_appium",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["args: Sequence[str]"],
+          "returns": "Optional[subprocess.CompletedProcess]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "KobitonBackend.shell",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["args: Sequence[str]", "timeout: int = 15"],
+          "returns": "subprocess.CompletedProcess",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "build_kobiton_capabilities",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["cfg: KobitonEnvConfig", "args: argparse.Namespace", "udid_override: Optional[str] = None"],
+          "returns": "Dict[str, Any]",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [],
+      "business_rules": [
+        {
+          "description": "Quando mobile: shell é bloqueado pelo servidor Kobiton/Appium, KobitonBackend marca shell_supported=False e traduz comandos comuns (monkey, am start, dumpsys activity, pm list) para endpoints nativos do Appium.",
+          "location": "kobiton_whalebone_check.py:591-699",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["android-core-backend", "config-env"],
+      "algorithms": [
+        "Detecção automática de indisponibilidade de mobile: shell e tradução de comandos shell Android para endpoints Appium W3C"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "dual-sim-airplane",
+      "path": "kobiton_whalebone_check.py",
+      "purpose": "Detecção de estado e MSISDN/ICCID de Dual SIM (SIM1/SIM2), seleção automática de slot por MSISDN/ICCID alvo, ativação exclusiva do SIM selecionado, ciclo de Modo Avião para re-registro na rede e restauração do estado inicial.",
+      "primary_files": [
+        "kobiton_whalebone_check.py"
+      ],
+      "functions": [
+        {
+          "name": "msisdn_matches",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["candidate: str", "target: str"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_service_call_parcel_string",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["parcel_output: str"],
+          "returns": "str",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_sim_msisdns_from_content_siminfo",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["output: str"],
+          "returns": "Tuple[str, str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_sim_msisdns_from_ui",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["nodes: Sequence[awc.UINode]"],
+          "returns": "Tuple[str, str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_sim_msisdns_from_shell",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["dumpsys_isub: str = ''", "dumpsys_iphonesubinfo: str = ''"],
+          "returns": "Tuple[str, str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_sim_iccids_from_isub",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["dumpsys_isub: str = ''"],
+          "returns": "Tuple[str, str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_sim_states_from_shell",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["gsm_sim_state: str = ''", "dumpsys_isub: str = ''", "phone1_on: str = ''", "phone2_on: str = ''"],
+          "returns": "Tuple[Optional[bool], Optional[bool]]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "find_switch_near_label",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["nodes: Sequence[awc.UINode]", "label_keywords: Sequence[str]"],
+          "returns": "Optional[Tuple[awc.UINode, Optional[awc.UINode]]]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "detect_initial_sim_and_airplane_state",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "output_dir: Path", "log: logging.Logger"],
+          "returns": "SimInitialState",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "select_target_sim_slot",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["initial: SimInitialState", "target_msisdn: str = ''", "log: Optional[logging.Logger] = None"],
+          "returns": "int",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ensure_target_sim_active",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "initial: SimInitialState", "sim_action: SimActionResult", "target_slot: int", "output_dir: Path", "log: logging.Logger"],
+          "returns": "Tuple[Optional[bool], Optional[bool], str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "set_airplane_mode",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "enabled: bool", "keep_wifi: bool", "output_dir: Optional[Path]", "screenshot_name: str", "log: logging.Logger"],
+          "returns": "Tuple[Optional[bool], str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "toggle_airplane_mode_reregister",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "wait_on_sec: int", "wait_off_sec: int", "output_dir: Path", "log: logging.Logger"],
+          "returns": "Tuple[Optional[bool], str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "restore_sim_and_airplane_state",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "initial: SimInitialState", "sim_action: SimActionResult", "output_dir: Path", "log: logging.Logger"],
+          "returns": "None",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "SimInitialState",
+          "fields": [
+            { "name": "sim1_enabled", "type": "Optional[bool]", "required": false },
+            { "name": "sim2_enabled", "type": "Optional[bool]", "required": false },
+            { "name": "sim1_msisdn", "type": "str", "required": false },
+            { "name": "sim2_msisdn", "type": "str", "required": false },
+            { "name": "sim1_iccid", "type": "str", "required": false },
+            { "name": "sim2_iccid", "type": "str", "required": false },
+            { "name": "airplane_mode_enabled", "type": "Optional[bool]", "required": false },
+            { "name": "detection_method", "type": "str", "required": false },
+            { "name": "details", "type": "str", "required": false },
+            { "name": "screenshot_path", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "SimActionResult",
+          "fields": [
+            { "name": "target_slot", "type": "int", "required": false },
+            { "name": "sim1_changed", "type": "bool", "required": false },
+            { "name": "sim2_changed", "type": "bool", "required": false },
+            { "name": "sim1_final_before_tests", "type": "Optional[bool]", "required": false },
+            { "name": "sim2_final_before_tests", "type": "Optional[bool]", "required": false },
+            { "name": "airplane_mode_before_tests", "type": "Optional[bool]", "required": false },
+            { "name": "restored_successfully", "type": "bool", "required": false },
+            { "name": "sim1_after_restore", "type": "Optional[bool]", "required": false },
+            { "name": "sim2_after_restore", "type": "Optional[bool]", "required": false },
+            { "name": "airplane_after_restore", "type": "Optional[bool]", "required": false },
+            { "name": "notes", "type": "str", "required": false },
+            { "name": "before_tests_screenshot", "type": "str", "required": false },
+            { "name": "airplane_screenshot", "type": "str", "required": false },
+            { "name": "restored_screenshot", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "MSISDNs são comparados ignorando caracteres não numéricos e aceitando correspondência exata ou pelos últimos 9 dígitos; ICCIDs (15+ dígitos iniciando por '89') e valores mascarados ('*', '[') são rejeitados como MSISDN.",
+          "location": "kobiton_whalebone_check.py:786-811",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Quando target_msisdn é informado, se não corresponder a SIM1 nem SIM2 (por MSISDN ou ICCID) e houver ao menos um MSISDN lido, lança ValueError; se nenhum MSISDN foi lido pelo SO, faz fallback para slot 1 com warning.",
+          "location": "kobiton_whalebone_check.py:1216-1240",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "restore_sim_and_airplane_state só altera SIM1, SIM2 ou Modo Avião de volta se tiverem sido modificados durante a execução (sim1_changed, sim2_changed ou airplane_mode_enabled is True).",
+          "location": "kobiton_whalebone_check.py:1381-1436",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["android-core-backend", "kobiton-webdriver"],
+      "algorithms": [
+        "Descoberta multi-fonte de MSISDN (dumpsys isub/iphonesubinfo -> content://telephony/siminfo -> service call iphonesubinfo Parcel UTF-16 -> distância euclidiana na UI do Gestor SIM)",
+        "Localização de Switch/CheckBox na UI por proximidade vertical (<= 160px) ao rótulo de SIM/Modo Avião com navegação opcional para tela de detalhe e confirmação de diálogo"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "dns-connectivity-apn",
+      "path": "android_whalebone_check.py, kobiton_whalebone_check.py",
+      "purpose": "Auditoria de Private DNS (Android DoT e Chrome Secure DNS), gestão temporária de Wi-Fi e DNS do Android, coleta de telemetria e espera de registro na APN (SIM1), sondagem de conectividade/waterfall HTTP/TLS no dispositivo e teste de conectividade DNS (ping, TCP/53, nslookup, Termux dig/curl).",
+      "primary_files": [
+        "android_whalebone_check.py",
+        "kobiton_whalebone_check.py"
+      ],
+      "functions": [
+        {
+          "name": "probe_endpoint_connectivity",
+          "file": "android_whalebone_check.py",
+          "params": ["url: str", "timeout: int = 10"],
+          "returns": "EndpointProbeResult",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_connectivity_dns",
+          "file": "android_whalebone_check.py",
+          "params": ["dumpsys_output: str"],
+          "returns": "Tuple[List[str], List[str]]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "analyze_chrome_secure_dns_nodes",
+          "file": "android_whalebone_check.py",
+          "params": ["nodes: Sequence[UINode]"],
+          "returns": "Tuple[str, str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "evaluate_bypass_risk",
+          "file": "android_whalebone_check.py",
+          "params": ["android_mode: str", "android_specifier: str", "chrome_state: str"],
+          "returns": "Tuple[str, str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "check_android_private_dns",
+          "file": "android_whalebone_check.py",
+          "params": ["backend: AndroidBackend", "output_dir: Path", "check_ui: bool = True", "logger: Optional[logging.Logger] = None"],
+          "returns": "PrivateDNSStatus",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "inspect_chrome_secure_dns_ui",
+          "file": "android_whalebone_check.py",
+          "params": ["backend: AndroidBackend", "screenshot_path: Path", "log: logging.Logger"],
+          "returns": "Tuple[str, str, str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "measure_url_waterfall",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["url: str", "dns_servers: Sequence[str]", "block_ips: Sequence[str]", "backend: Optional[KobitonBackend] = None", "timeout: int = 6", "active_dns_servers: Sequence[str] = ()", "output_dir: Optional[Path] = None"],
+          "returns": "Tuple[awc.EndpointProbeResult, WaterfallEntry]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "WifiStateManager.disable_for_tests",
+          "file": "kobiton_whalebone_check.py",
+          "params": [],
+          "returns": "Optional[bool]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "AndroidDnsManager.apply",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["dns_servers: Sequence[str]"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_cellular_apn_from_dumpsys",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["dumpsys_output: str"],
+          "returns": "CellularApnTelemetry",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "collect_cellular_apn_telemetry",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "wifi_mgr: Optional[WifiStateManager]", "log: logging.Logger", "expected_dns_servers: Sequence[str] = ()"],
+          "returns": "CellularApnTelemetry",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "wait_for_sim1_apn_registration",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "wifi_mgr: Optional[WifiStateManager]", "output_dir: Path", "log: logging.Logger", "schedule: Sequence[int] = APN_CHECK_SCHEDULE_SECONDS", "expected_dns_servers: Sequence[str] = ()"],
+          "returns": "CellularApnTelemetry",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "test_dns_server_connectivity",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "dns_servers: Sequence[str]", "output_dir: Path", "log: logging.Logger", "timeout: int = 4"],
+          "returns": "List[DnsConnectivityResult]",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "PrivateDNSStatus",
+          "fields": [
+            { "name": "android_mode", "type": "str", "required": false },
+            { "name": "android_specifier", "type": "str", "required": false },
+            { "name": "active_dns_servers", "type": "List[str]", "required": false },
+            { "name": "validated_private_dns_servers", "type": "List[str]", "required": false },
+            { "name": "chrome_secure_dns_state", "type": "str", "required": false },
+            { "name": "chrome_secure_dns_provider", "type": "str", "required": false },
+            { "name": "bypass_risk", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "EndpointProbeResult",
+          "fields": [
+            { "name": "url", "type": "str", "required": true },
+            { "name": "resolved_ips", "type": "List[str]", "required": false },
+            { "name": "http_status", "type": "Optional[int]", "required": false },
+            { "name": "status", "type": "str", "required": false },
+            { "name": "matched_keywords", "type": "List[str]", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "DnsConnectivityResult",
+          "fields": [
+            { "name": "dns_server", "type": "str", "required": true },
+            { "name": "device_ping_ok", "type": "Optional[bool]", "required": false },
+            { "name": "device_ping_rtt_ms", "type": "Optional[float]", "required": false },
+            { "name": "device_tcp_53_ok", "type": "Optional[bool]", "required": false },
+            { "name": "device_dns_ok", "type": "Optional[bool]", "required": false },
+            { "name": "latency_ms", "type": "int", "required": false },
+            { "name": "status", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "CellularApnTelemetry",
+          "fields": [
+            { "name": "sim1_operator", "type": "str", "required": false },
+            { "name": "sim1_mcc_mnc", "type": "str", "required": false },
+            { "name": "sim_state", "type": "str", "required": false },
+            { "name": "network_type", "type": "str", "required": false },
+            { "name": "apn_name", "type": "str", "required": false },
+            { "name": "interface", "type": "str", "required": false },
+            { "name": "ipv4_addresses", "type": "List[str]", "required": false },
+            { "name": "ipv6_addresses", "type": "List[str]", "required": false },
+            { "name": "dns_addresses", "type": "List[str]", "required": false },
+            { "name": "dns_match_state", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "WaterfallEntry",
+          "fields": [
+            { "name": "category", "type": "str", "required": true },
+            { "name": "target", "type": "str", "required": true },
+            { "name": "status", "type": "str", "required": false },
+            { "name": "dns_rtt_ms", "type": "Optional[int]", "required": false },
+            { "name": "tcp_rtt_ms", "type": "Optional[int]", "required": false },
+            { "name": "tls_rtt_ms", "type": "Optional[int]", "required": false },
+            { "name": "ttfb_ms", "type": "Optional[int]", "required": false },
+            { "name": "total_load_ms", "type": "int", "required": false },
+            { "name": "tls_certificate", "type": "Optional[TlsCertificateInfo]", "required": false },
+            { "name": "network_requests", "type": "List[NetworkRequestItem]", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "wait_for_sim1_apn_registration verifica APN + conectividade internet nos marcos 5s, 15s, 45s, 120s e 300s; se não registrar em 5 minutos, gera evidence card 03c_apn_registration_failed.png e lança ApnRegistrationError.",
+          "location": "kobiton_whalebone_check.py:2004-2061",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "measure_url_waterfall executa sondagem exclusivamente a partir do dispositivo Android (ping + curl --write-out + fallback toybox nc + openssl s_client) e classifica como BLOCKED se o IP resolvido pertencer a block_ips | SINKHOLE_IPS.",
+          "location": "kobiton_whalebone_check.py:1563-1773",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "evaluate_bypass_risk classifica BYPASS_DETECTED quando Android Private DNS está em modo 'hostname' ou Chrome Secure DNS em 'custom_provider'.",
+          "location": "android_whalebone_check.py:795-830",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["android-core-backend", "kobiton-webdriver"],
+      "algorithms": [
+        "Escalonamento exponencial de espera de registro na APN (5s, 15s, 45s, 2m, 5m) com verificação dupla (APN + IP e ping/TCP internet)",
+        "Coleta de waterfall de rede no dispositivo via curl --write-out + fallback toybox nc + extração de certificado TLS via openssl s_client / curl -vvI",
+        "Automação interativa do Termux via input text em chunks de 16 caracteres para execução de dig @<dns> e curl"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "app-chrome-navigation",
+      "path": "android_whalebone_check.py, kobiton_whalebone_check.py",
+      "purpose": "Execução automatizada de aplicativos nativos (Reddit, Instagram, Netflix, etc.) e navegação de URLs no Google Chrome com espera progressiva, tratamento de avisos de certificado SSL/sinkhole, captura de visualizador de certificados, classificação de bloqueio/carregamento e limpeza de abas.",
+      "primary_files": [
+        "android_whalebone_check.py",
+        "kobiton_whalebone_check.py"
+      ],
+      "functions": [
+        {
+          "name": "get_installed_packages",
+          "file": "android_whalebone_check.py",
+          "params": ["backend: AndroidBackend"],
+          "returns": "set[str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "get_foreground_package",
+          "file": "android_whalebone_check.py",
+          "params": ["backend: AndroidBackend"],
+          "returns": "str",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "navigate_apps",
+          "file": "android_whalebone_check.py",
+          "params": ["backend: AndroidBackend", "apps: Sequence[Dict[str, object]]", "output_dir: Path", "private_dns: Optional[PrivateDNSStatus] = None", "wait_sec: int = 5", "simulate_scroll: bool = True", "logger: Optional[logging.Logger] = None"],
+          "returns": "List[AppTestResult]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "classify_chrome_screen_text",
+          "file": "android_whalebone_check.py",
+          "params": ["nodes: Sequence[UINode]"],
+          "returns": "Tuple[str, List[str], str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "navigate_chrome_urls",
+          "file": "android_whalebone_check.py",
+          "params": ["backend: AndroidBackend", "urls: Sequence[str]", "output_dir: Path", "private_dns: PrivateDNSStatus", "page_wait: int = 6", "input_method: str = 'intent'", "add_banner: bool = True", "save_ui_dumps: bool = True", "logger: Optional[logging.Logger] = None"],
+          "returns": "List[ChromeURLResult]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "dismiss_popups_if_present",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "log: logging.Logger", "max_attempts: int = 2"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "navigate_apps_kobiton",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "apps: Sequence[Dict[str, object]]", "output_dir: Path", "private_dns: awc.PrivateDNSStatus", "wait_sec: int", "simulate_scroll: bool", "log: logging.Logger"],
+          "returns": "List[awc.AppTestResult]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_classify_kobiton_screen_text",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["nodes: Sequence[awc.UINode]"],
+          "returns": "Tuple[str, List[str], str]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_proceed_past_chrome_cert_warning",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "log: logging.Logger", "cert_details_png: Optional[Path] = None"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_capture_chrome_certificate_viewer_screenshot",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "cert_details_png: Path", "log: logging.Logger"],
+          "returns": "bool",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "navigate_chrome_urls_kobiton",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["backend: KobitonBackend", "urls: Sequence[str]", "output_dir: Path", "private_dns: awc.PrivateDNSStatus", "page_wait: int", "add_banner: bool", "log: logging.Logger", "wait_schedule: Sequence[int] = PAGE_WAIT_SCHEDULE_SECONDS"],
+          "returns": "List[awc.ChromeURLResult]",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "AppTestResult",
+          "fields": [
+            { "name": "app_name", "type": "str", "required": true },
+            { "name": "package", "type": "str", "required": true },
+            { "name": "installed", "type": "bool", "required": true },
+            { "name": "launched", "type": "bool", "required": true },
+            { "name": "foreground_verified", "type": "bool", "required": true },
+            { "name": "load_status", "type": "str", "required": true },
+            { "name": "resolved_ips", "type": "List[str]", "required": false },
+            { "name": "http_status", "type": "Optional[int]", "required": false },
+            { "name": "duration_ms", "type": "int", "required": false },
+            { "name": "screenshot_path", "type": "str", "required": false },
+            { "name": "notes", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ChromeURLResult",
+          "fields": [
+            { "name": "url", "type": "str", "required": true },
+            { "name": "opened", "type": "bool", "required": true },
+            { "name": "detected_status", "type": "str", "required": true },
+            { "name": "matched_keywords", "type": "List[str]", "required": false },
+            { "name": "resolved_ips", "type": "List[str]", "required": false },
+            { "name": "http_status", "type": "Optional[int]", "required": false },
+            { "name": "page_snippet", "type": "str", "required": false },
+            { "name": "duration_ms", "type": "int", "required": false },
+            { "name": "screenshot_path", "type": "str", "required": false },
+            { "name": "bypass_risk", "type": "str", "required": false },
+            { "name": "notes", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Em navigate_chrome_urls_kobiton, a espera por página segue marcos progressivos (5s, 15s, 30s, 60s, 120s) combinando _is_chrome_page_ready e detecção de tela em branco (_is_png_mostly_blank) via Pillow.",
+          "location": "kobiton_whalebone_check.py:2918-2964",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "_classify_kobiton_screen_text intercepta mensagens 'this site is not blocked' / 'nothing is blocked for you' como SINKHOLE_NOT_BLOCKED_MSG para evitar falso positivo de bloqueio pela palavra 'blocked'.",
+          "location": "kobiton_whalebone_check.py:2498-2513",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Quando há erro de certificado SSL/sinkhole (SECURITY_ERROR_HINTS), o fluxo salva 01_cert_error.png, avança em Avançadas -> Prosseguir, recarrega se necessário, captura 02_after_cert_proceed.png e abre o Visualizador de Certificados do Chrome para 02_sinkhole_cert.png.",
+          "location": "kobiton_whalebone_check.py:2969-3052",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["android-core-backend", "kobiton-webdriver", "dns-connectivity-apn"],
+      "algorithms": [
+        "Espera adaptativa de carregamento no Chrome com detecção de barra de progresso, WebView e análise de extrema RGB via Pillow",
+        "Fluxo multi-etapa de bypass de aviso de certificado SSL no Chrome com captura do visualizador de certificados e recarga DNS"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "reporting",
+      "path": "kobiton_whalebone_check.py",
+      "purpose": "Consolidação de resultados em report.json e report.csv, relocação de screenshots por MSISDN e geração opcional de timeline HTML (waterfall.html).",
+      "primary_files": [
+        "android_whalebone_check.py",
+        "kobiton_whalebone_check.py"
+      ],
+      "functions": [
+        {
+          "name": "write_reports",
+          "file": "android_whalebone_check.py",
+          "params": [
+            "output_dir: Path",
+            "device: DeviceInfo",
+            "private_dns: PrivateDNSStatus",
+            "app_results: Sequence[AppTestResult]",
+            "chrome_results: Sequence[ChromeURLResult]"
+          ],
+          "returns": "Tuple[Path, Path]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "write_kobiton_reports",
+          "file": "kobiton_whalebone_check.py",
+          "params": [
+            "output_dir: Path",
+            "device: awc.DeviceInfo",
+            "sim_initial: SimInitialState",
+            "sim_actions: SimActionResult",
+            "dns_connectivity: Sequence[DnsConnectivityResult]",
+            "private_dns: awc.PrivateDNSStatus",
+            "app_results: Sequence[awc.AppTestResult]",
+            "chrome_results: Sequence[awc.ChromeURLResult]",
+            "cellular_telemetry: Optional[CellularApnTelemetry] = None",
+            "waterfalls: Sequence[WaterfallEntry] = ()"
+          ],
+          "returns": "Tuple[Path, Path]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_move_screenshots_to_msisdn_dir",
+          "file": "kobiton_whalebone_check.py",
+          "params": [
+            "output_dir: Path",
+            "msisdn_label: str",
+            "sim_initial: SimInitialState",
+            "sim_actions: SimActionResult",
+            "dns_connectivity: Sequence[DnsConnectivityResult]",
+            "private_dns: awc.PrivateDNSStatus",
+            "app_results: Sequence[awc.AppTestResult]",
+            "chrome_results: Sequence[awc.ChromeURLResult]"
+          ],
+          "returns": "Path",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "generate_waterfall_html",
+          "file": "kobiton_whalebone_check.py",
+          "params": [
+            "output_dir: Path",
+            "waterfalls: Sequence[WaterfallEntry]",
+            "cellular_telemetry: Optional[CellularApnTelemetry] = None",
+            "private_dns: Optional[awc.PrivateDNSStatus] = None"
+          ],
+          "returns": "Path",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "ReportPayload",
+          "fields": [
+            { "name": "generated_at", "type": "str", "required": true },
+            { "name": "device", "type": "DeviceInfo", "required": true },
+            { "name": "private_dns", "type": "PrivateDNSStatus", "required": true },
+            { "name": "apps", "type": "List[AppTestResult]", "required": true },
+            { "name": "chrome_urls", "type": "List[ChromeURLResult]", "required": true },
+            { "name": "sim_initial", "type": "SimInitialState", "required": false },
+            { "name": "sim_actions", "type": "SimActionResult", "required": false },
+            { "name": "dns_connectivity", "type": "List[DnsConnectivityResult]", "required": false },
+            { "name": "telemetry", "type": "Dict[str, Any]", "required": false },
+            { "name": "status", "type": "str", "required": false },
+            { "name": "error", "type": "str", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "write_kobiton_reports delega a criação inicial de report.json e report.csv para awc.write_reports e depois enriquece o JSON e faz append no CSV com dados Kobiton.",
+          "location": "kobiton_whalebone_check.py:3208-3274",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "_move_screenshots_to_msisdn_dir reloca todos os PNGs de screenshots/ para screenshots/<MSISDN>/ sanitizado e reescreve os caminhos antes da persistência final dos relatórios.",
+          "location": "kobiton_whalebone_check.py:3432-3477",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "generate_waterfall_html gera timeline HTML estilo DevTools, mas não possui call site ativo em _run_device_session ou write_kobiton_reports.",
+          "location": "kobiton_whalebone_check.py:3106-3192",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["android-core-backend", "dual-sim-airplane", "dns-connectivity-apn", "app-chrome-navigation"],
+      "algorithms": [
+        "Serialização incremental JSON/CSV reaproveitando o esquema base de android_whalebone_check em kobiton_whalebone_check",
+        "Cálculo de posicionamento percentual (left_pct, width_pct) para barras de timeline DNS/TCP/TLS/TTFB em HTML"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "cli-orchestration",
+      "path": "kobiton_whalebone_check.py",
+      "purpose": "Parsing de argumentos CLI, inicialização de logger, descoberta/listagem de dispositivos, execução da suíte de testes e orquestração completa do ciclo de vida de sessão por dispositivo com restauração garantida.",
+      "primary_files": [
+        "android_whalebone_check.py",
+        "kobiton_whalebone_check.py"
+      ],
+      "functions": [
+        {
+          "name": "parse_args",
+          "file": "android_whalebone_check.py",
+          "params": ["argv: Optional[Sequence[str]] = None"],
+          "returns": "argparse.Namespace",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "setup_logger",
+          "file": "android_whalebone_check.py",
+          "params": ["output_dir: Path"],
+          "returns": "logging.Logger",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "run_test_suite",
+          "file": "android_whalebone_check.py",
+          "params": [],
+          "returns": "int",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "main",
+          "file": "android_whalebone_check.py",
+          "params": ["argv: Optional[Sequence[str]] = None"],
+          "returns": "int",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "build_kobiton_capabilities",
+          "file": "kobiton_whalebone_check.py",
+          "params": [
+            "cfg: KobitonEnvConfig",
+            "args: argparse.Namespace",
+            "udid_override: Optional[str] = None"
+          ],
+          "returns": "Dict[str, Any]",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "parse_args",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["argv: Optional[Sequence[str]] = None"],
+          "returns": "argparse.Namespace",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_probe_device_msisdns_via_session",
+          "file": "kobiton_whalebone_check.py",
+          "params": [
+            "client: KobitonClient",
+            "cfg: KobitonEnvConfig",
+            "args: argparse.Namespace",
+            "udid: str"
+          ],
+          "returns": "str",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "_run_device_session",
+          "file": "kobiton_whalebone_check.py",
+          "params": [
+            "client: KobitonClient",
+            "cfg: KobitonEnvConfig",
+            "args: argparse.Namespace",
+            "udid: str",
+            "target_msisdn: str",
+            "output_dir: Path"
+          ],
+          "returns": "int",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "main",
+          "file": "kobiton_whalebone_check.py",
+          "params": ["argv: Optional[Sequence[str]] = None"],
+          "returns": "int",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "KobitonCapabilities",
+          "fields": [
+            { "name": "platformName", "type": "str", "required": true },
+            { "name": "appium:automationName", "type": "str", "required": true },
+            { "name": "appium:noReset", "type": "bool", "required": true },
+            { "name": "appium:newCommandTimeout", "type": "int", "required": true },
+            { "name": "appium:deviceName", "type": "str", "required": true },
+            { "name": "appium:udid", "type": "str", "required": false },
+            { "name": "appium:platformVersion", "type": "str", "required": false },
+            { "name": "kobiton:options", "type": "Dict[str, Any]", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "_run_device_session aplica monkey-patch temporário em awc.probe_endpoint_connectivity para injetar measure_url_waterfall e sempre restaura orig_probe, SIM/Modo Avião, DNS Android, Wi-Fi e sessão Kobiton no bloco finally.",
+          "location": "kobiton_whalebone_check.py:3548-3694",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Quando múltiplos UDIDs são informados em target_udids, cada dispositivo grava resultados em base_out/<udid>; KeyboardInterrupt (rc=130) interrompe o loop imediatamente.",
+          "location": "kobiton_whalebone_check.py:3804-3815",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Se target_msisdn e detected_active_msisdn forem compatíveis via msisdn_matches e target_msisdn tiver mais dígitos normalizados, target_msisdn é escolhido como rótulo da pasta de screenshots.",
+          "location": "kobiton_whalebone_check.py:3701-3709",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [
+        "android-core-backend",
+        "config-env",
+        "kobiton-webdriver",
+        "dual-sim-airplane",
+        "dns-connectivity-apn",
+        "app-chrome-navigation",
+        "reporting"
+      ],
+      "algorithms": [
+        "Orquestração sequencial com restauração transacional em bloco finally",
+        "Injeção por monkey-patch de probe HTTP/DNS para reutilizar fluxos de android_whalebone_check"
+      ],
+      "complexity": "high"
+    }
+  ]
+}

@@ -1,2 +1,0 @@
-dnspython>=2.6.1
-Pillow>=10.3.0
